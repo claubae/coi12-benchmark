@@ -34,3 +34,9 @@ leray:
   reverse_primer_name: jgHCO2198
   reverse_primer_sequence: TGATTTTTTGGTCACCCTGAAGTTTA
   expected_amplicon_length: 313
+
+# --- Trimming parameters (cutadapt) ---
+trimming:
+  max_errors: 4        # Maximum allowed error rate
+  min_overlap: 24      # Min overlap between input seq and primer
+  min_length: 200      # Discard reads shorter than 200 pb
