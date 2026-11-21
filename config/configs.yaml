@@ -1,0 +1,36 @@
+# Important parameters
+
+project:
+  name: wobbleless-benchmark
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  results: results
+  logs: results/logs
+
+# --- Reference database ---
+reference_db:
+  name: MIDORI2             
+  version: GB274         
+  download_date: "2026-11-21"
+  url: "https://zenodo.org/records/24122066"  
+  marker: CO1
+  selections: uniq
+  format: RAW
+  md5: "46ce984ddf2165956e3d5366def0680a"               
+
+# --- Query sequences ---
+query_data:
+  taxon_name: "Calanoida"              
+  taxon_level: Order
+  taxID: 6833
+  accessions_file: config/accessions.txt
+
+# --- COI region ---
+leray:
+  forward_primer_name: mlCOIintF
+  forward_primer_sequence: GGWACWGGWTGAACWGTWTAYCCYCC
+  reverse_primer_name: jgHCO2198
+  reverse_primer_sequence: TGATTTTTTGGTCACCCTGAAGTTTA
+  expected_amplicon_length: 313
