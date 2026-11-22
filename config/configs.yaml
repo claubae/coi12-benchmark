@@ -20,6 +20,15 @@ reference_db:
   format: RAW
   md5: "46ce984ddf2165956e3d5366def0680a"               
 
+# --- Reading-frame check ---
+orf_check:
+  taxdump_dir: data/raw/taxdump
+  taxdump_download_date: "2026-11-22"   
+
+# --- Reading frame ---
+saturation_filter:
+  reading_frame: 2  
+
 # --- Query sequences ---
 query_data:
   taxon_name: "Calanoida"              
