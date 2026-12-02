@@ -10,7 +10,8 @@ In order to improve the taxonomic assignment when taxonomic gaps are suspected i
 ## Experiment
 ## Experimental design
 <img width="1920" height="1080" alt="TFG_explicado_EN" src="https://github.com/user-attachments/assets/59a1a598-62a8-454e-8727-36e1887fc8d6" />
-**Question.** Third codon positions of COI evolve fast and become saturated with substitutions. Does removing them improve taxonomic assignment, especially when the true species (or its close relatives) is missing from the reference database?
+
+**Question** Third codon positions of COI evolve fast and become saturated with substitutions. Does removing them improve taxonomic assignment, especially when the true species (or its close relatives) is missing from the reference database?
 
 **Two versions of the same database.**
 
