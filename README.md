@@ -25,7 +25,7 @@ species, genus, family, order or class (using `-negative_taxids` blastn subcomma
 Calanoida (taxID 6833) is used as a proof of concept; the taxID can be changed in
 `config/config.yaml` to repeat the study on other orders.
 
-![Workflow] 
+![Workflow scheme] <img width="1920" height="1080" alt="TFG_explicado_EN" src="https://github.com/user-attachments/assets/7ca58784-5d57-444f-9938-7ea0b43ea5ad" />
 
 ## Workflow
 
