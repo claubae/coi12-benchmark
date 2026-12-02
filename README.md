@@ -1,19 +1,51 @@
-# wobbleless-benchmark
-Reproducible pipeline to compare the precision of the taxonomic assignment between complete Leray region sequences and Leray region sequences without saturated bases (removing the third codon base).
+# coi12-benchmark
+Reproducible pipeline to compare the precision of the taxonomic assignment between complete Leray region sequences and Leray region sequences after removing saturated bases (the third codon base).
 
 ## State of the problem/ Theoretic background/ Overview
 Metabarcoding of environmental DNA (eDNA) with the mitochondrial cytochrome oxidase subunit I (COI) is widely used to assess ecosystem-wide changes in community composition due to its precision when discriminating between species and the many resources invested into building curated COI databases. 
-However, databases suffer from taxonomic and geographical biases. Due to this, there is a considerable percentage of ASVs or OTUs dismissed from further analysis due to a lack of closely related sequences in the reference database used.
-In order to improve the taxonomic assignment when taxonomic gaps are suspected in the reference database, we propose to delete from COI sequences and the database the 3rd codon position to reduce the noise resulting from its extreme variation. This extreme variation can inflate similarity between distant sequences, but paradoxically can also reduce the similarity between close phylogenetically sequences.
+However, databases suffer from taxonomic and geographical biases. Due to this, there is a considerable percentage of ASVs or OTUs dismissed from further analysis due to a lack of closely related sequences in the reference database used. 
+We suspect that this problem is amplified by the saturation of the 3rd codon base. The extreme variation of the 3rd codon position can inflate similarity between distant sequences, but paradoxically can also reduce the similarity between close phylogenetically sequences. The decrease in the identity percentage reported by BLAST can discard hits that are correct.
+In order to improve the taxonomic assignment when taxonomic gaps are suspected in the reference database, we propose to delete from COI sequences and the database the 3rd codon position to reduce the noise resulting from its extreme variation. 
 
 ## Experiment
-To compare the taxonomic assignment performance in cases of taxonomic gaps in the database, we simulated different gaps in the MIDORI2 databases at different taxonomic levels. As a proof of concept, we chose to test it with the order Calanoida. The following experiment was designed:
+## Experimental design
+![alt text](TFG_explicado.png)
+**Question.** Third codon positions of COI evolve fast and become saturated with substitutions. Does removing them improve taxonomic assignment, especially when the true species (or its close relatives) is missing from the reference database?
+
+**Two versions of the same database.**
+
+| Name | Reference database | Query sequences |
+|---|---|---|
+| **COI123** | MIDORI2 Leray region, all codon positions | Calanoida sequences, all positions |
+| **COI12** | Same sequences, third codon position removed | Same Calanoida sequences, third position removed |
+
+**Simulating taxonomic gaps.** Each query is searched with BLASTn under six experimental conditions: no blocking (control), and exclusion of all database sequences of its own
+species, genus, family, order or class (using `-negative_taxids` blastn subcommand), simulating taxons that are not yet in the database. In total: 2 databases × 6 conditions = 12 BLASTn runs per query.
+
+Calanoida (taxID 6833) is used as a proof of concept; the taxID can be changed in
+`config/config.yaml` to repeat the study on other orders.
+
+![Workflow] 
+
+## Workflow
+
+| # | Step | Script |
+|---|---|---|
+| 1 | Download MIDORI2 GB274 | see *Downloading the data* |
+| 2 | Extract the Leray region (cutadapt) | `scripts/…` |
+| 3 | Reading-frame check | `scripts/…` |
+| 4 | Remove third codon position → COI12 | `scripts/…` |
+| 5 | Build BLAST databases (COI123, COI12) | `scripts/…` |
+| 6 | Extract Calanoida queries and their known lineage | `scripts/…` |
+| 7 | BLASTn: 2 databases × 6 conditions | `scripts/…` |
+| 8 | Filter hits (e-value, pident) and assign using the Lowest Common Ancestor approach | `scripts/…` |
+| 9 | Ordered beta regression | `scripts/…` |
 
 
 ## Usage
-Each analysis step has its own conda environment, defined in `envs/`. Every
+Each analysis step has its own conda environment, defined in `envs/`. You must have conda/ [Miniconda] (https://www.anaconda.com/docs/getting-started/installation)/[MiniForge] (https://github.com/conda-forge/miniforge#install) already installed. Every
 script states in its header which one it needs (`# env: ...`). To create and
-activate one, taking the preprocessing env as an example:
+activate one (taking the preprocessing env as an example):
 
 ```bash
 conda env create -f envs/preprocessing.yml
@@ -80,10 +112,10 @@ tar -xzf data/raw/taxdump/taxdump.tar.gz -C data/raw/taxdump \
 
 ## Clone this repository 
 ```bash
-git clone https://github.com/claubae/wobbleless-benchmark.git
+git clone https://github.com/claubae/coi12-benchmark.git
 cd wobbleless-benchmark
 git checkout v1.0  
 ```
 
-You don't have to change anything if you want to rerun the exact same experiment, but you can test it with another taxa, changing the query_taxa data (taxon_name, taxon_level and taxID) in the config/configs.yaml file. 
-If you have any suggestions feel free to fork this repository and open a pull request, or contact me to claudia.baeglz@protonmail.com.
+You don't have to change anything if you want to rerun the exact same experiment, but you can test it with another taxa, changing the query_taxa data (taxon_name, taxon_level and taxID) in the `config/configs.yaml` file. 
+If you have any suggestions feel free to fork this repository and open a pull request, or contact us to alba.pintado.rodrigo@gmail.com or claudia.baeglz@protonmail.com.
