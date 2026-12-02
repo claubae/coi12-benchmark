@@ -42,7 +42,7 @@ Calanoida (taxID 6833) is used as a proof of concept; the taxID can be changed i
 
 
 ## Usage
-Each analysis step has its own conda environment, defined in `envs/`. You must have conda/ [Miniconda] (https://www.anaconda.com/docs/getting-started/installation)/[MiniForge] (https://github.com/conda-forge/miniforge#install) already installed. Every
+Each analysis step has its own conda environment, defined in `envs/`. You must have conda/[Miniconda](https://www.anaconda.com/docs/getting-started/installation)/[MiniForge](https://github.com/conda-forge/miniforge#install) already installed. Every
 script states in its header which one it needs (`# env: ...`). To create and
 activate one (taking the preprocessing env as an example):
 
@@ -112,7 +112,7 @@ tar -xzf data/raw/taxdump/taxdump.tar.gz -C data/raw/taxdump \
 ## Clone this repository 
 ```bash
 git clone https://github.com/claubae/coi12-benchmark.git
-cd wobbleless-benchmark
+cd coi12-benchmark
 git checkout v1.0  
 ```
 
