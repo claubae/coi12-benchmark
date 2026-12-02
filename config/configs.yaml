@@ -1,7 +1,7 @@
 # Important parameters
 
 project:
-  name: wobbleless-benchmark
+  name: coi12-benchmark
 
 paths:
   raw: data/raw

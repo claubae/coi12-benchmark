@@ -1,5 +1,5 @@
 # envs/orf_check.yml
-name: wobbleless-orf-check
+name: coi12-orf-check
 channels:
   - conda-forge
   - bioconda
@@ -9,5 +9,5 @@ dependencies:
   - r-tidyverse
   - r-remotes
   - bioconductor-biostrings
-  - taxonkit
+  - taxonkit=0.20.0
   - go-yq
