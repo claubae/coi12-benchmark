@@ -18,7 +18,8 @@ reference_db:
   marker: CO1
   selections: uniq
   format: RAW
-  md5: "46ce984ddf2165956e3d5366def0680a"               
+  md5: "46ce984ddf2165956e3d5366def0680a"  
+  database_dir: data/raw/           
 
 # --- Reading-frame check ---
 orf_check:
