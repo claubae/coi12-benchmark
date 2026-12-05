@@ -11,7 +11,8 @@ Removing the 3rd codon position from both database and query sequences (i.e COI1
 **Approach** We used Calanoida (taxID = 6833) as a proof of concept. For each Calanoida sequence we simulate gaps in the reference database, at species, genus, family, order and class level, and compare outcomes (correct, incorrect or unassigned) and the distribution of identity percentages between a database with all codon positions (COI123) and a database without the 3rd codon position (COI12).
 
 ## Experimental design
-<img width="1920" height="1080" alt="TFG_explicado_EN" src="https://github.com/user-attachments/assets/59a1a598-62a8-454e-8727-36e1887fc8d6" />
+<img width="1920" height="1080" alt="TFG_explicado_EN" src="https://github.com/user-attachments/assets/1b52d6a8-f5bd-4f47-90d5-33498c9913f8" />
+
 
 **Question:** Third codon positions of COI evolve fast and become saturated with substitutions. Does removing them improve taxonomic assignment, especially when the true species (or its close relatives) is missing from the reference database?
 
