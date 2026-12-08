@@ -1,4 +1,4 @@
-# coi12-benchmark
+# coi12-benchmark <img src="https://img.shields.io/badge/status-development-orange" align="right"/>
 Reproducible pipeline to compare the precision of the taxonomic assignment between complete Leray region sequences and Leray region sequences after removing saturated bases (the third codon base).
 
 ## Background
