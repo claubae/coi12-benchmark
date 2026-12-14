@@ -7,7 +7,7 @@
 # replaces a hand-made kingdom/phylum/class mapping.
 #
 # Usage:
-#   Rscript scripts/04b_taxid2mitocode_ncbi.R <taxid_lineage.tsv> <nodes.dmp> <output_tsv>
+#   Rscript scripts/04_taxid2mitocode_ncbi.R <taxid_lineage.tsv> <nodes.dmp> <output_tsv>
 #
 #   taxid_lineage.tsv : output of 03_get_lineages.sh (taxid <TAB> kingdom;phylum;class)
 #   nodes.dmp         : from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz
@@ -23,7 +23,7 @@ suppressPackageStartupMessages(library(tidyverse))
 
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) < 3)
-  stop("Usage: Rscript 04b_taxid2mitocode_ncbi.R <taxid_lineage.tsv> <nodes.dmp> <output_tsv>")
+  stop("Usage: Rscript 04_taxid2mitocode_ncbi.R <taxid_lineage.tsv> <nodes.dmp> <output_tsv>")
 lineage_file <- args[1]
 nodes_file   <- args[2]
 out_file     <- args[3]
