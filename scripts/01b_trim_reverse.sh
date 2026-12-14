@@ -8,8 +8,8 @@
 
 set -euo pipefail
 
-INPUT_FASTA="${1:?Falta el fasta de entrada}"
-OUTPUT_DIR="${2:?Falta la carpeta de salida}"
+INPUT_FASTA="${1:?Input fasta needed!}"
+OUTPUT_DIR="${2:?Output folder not specified!}"
 CONFIG="${3:-config/configs.yaml}"
 
 # --- Parámetros del config ---
