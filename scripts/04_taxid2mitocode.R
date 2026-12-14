@@ -1,68 +1,51 @@
 #!/usr/bin/env Rscript
 # env: envs/orf_check.yml
 #
-# This R script counts stop codons with ORF +1, +2 and +3 of each sequence using the correspondent mitochondrial 
-#genetic code for each taxon. The objective is to check the +2 assumption.
+# Assigns to each taxid its mitochondrial genetic code as defined by NCBI
+# Taxonomy (nodes.dmp, field 9 "mitochondrial genetic code id"). This is the
+# code NCBI itself uses to translate mitochondrial CDS of each organism, so it
+# replaces a hand-made kingdom/phylum/class mapping.
 #
 # Usage:
-# Rscript scripts/04_check_reading_frame.R <input_fasta> <taxid_lineage.tsv> <output_folder>
-# The input fasta must have clean headers (check 02_clean_headers.sh script)
-# taxid_lineage.tsv is obtained with the 03_get_lineages.sh script
+#   Rscript scripts/04_taxid2mitocode.R <taxid_lineage.tsv> <nodes.dmp> <output_tsv>
+#
+#   taxid_lineage.tsv : output of 03_get_lineages.sh (taxid <TAB> kingdom;phylum;class)
+#   nodes.dmp         : from https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz
+#                       (wget ...taxdump.tar.gz && tar -xzf taxdump.tar.gz nodes.dmp)
+#   output_tsv        : taxid <TAB> mitocode  (input of 05_check_reading_frame.R)
+#
+# Taxids not found in nodes.dmp (merged/deleted taxids) get NA here; the 04
+# script then falls back to the lineage-based rule and finally to code 5.
+#
+# Reference: NCBI genetic codes, https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi
 
-suppressPackageStartupMessages({
-  library(tidyverse)
-  library(Biostrings)
-})
+suppressPackageStartupMessages(library(tidyverse))
 
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) < 3) stop("Uso: Rscript 03_check_reading_frame.R <fasta> <lineages.tsv> <outdir>")
-input_fasta  <- args[1]
-lineage_file <- args[2]
-out_dir      <- args[3]
-dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+if (length(args) < 3)
+  stop("Usage: Rscript 04_taxid2mitocode.R <taxid_lineage.tsv> <nodes.dmp> <output_tsv>")
+lineage_file <- args[1]
+nodes_file   <- args[2]
+out_file     <- args[3]
 
-# --- Define count_stops function ---
-count_stop_codons <- function(seqs, frame, code) {
-  dss <- subseq(DNAStringSet(seqs), start = frame)
-  aa  <- suppressWarnings(translate(dss, genetic.code = getGeneticCode(as.character(code))))
-  as.numeric(letterFrequency(aa, "*"))
-}
+# --- Taxids of interest ---
+taxids <- read_tsv(lineage_file, col_names = c("taxid", "lineage"),
+                   col_types = "cc", na = c("", "NA"), quote = "") |>
+  # taxids of reverse-complemented reads come as "1217140 rc" (cutadapt --rc)
+  mutate(taxid = as.numeric(str_extract(taxid, "^\\d+"))) |>
+  filter(!is.na(taxid)) |>
+  distinct(taxid)
 
-# --- Read sequences and taxIDs ---
-seqs <- readDNAStringSet(input_fasta)
-db <- tibble(header = names(seqs), dna_seq = as.character(seqs)) |>
-  mutate(taxid = as.numeric(str_extract(header, "(?<=_)\\d+")))
+# --- nodes.dmp: fields separated by "\t|\t"; keep field 1 (taxid) and 9 (mito code) ---
+nodes <- read_lines(nodes_file) |>
+  str_split_fixed(fixed("\t|\t"), 10)
+nodes <- tibble(taxid    = as.numeric(nodes[, 1]),
+                mitocode = as.integer(nodes[, 9]))
 
-# --- Assign each lineage to its corresponding mitochondrial CG ---
-assign_mitocode <- function(kingdom, phylum, class) {
-  case_when(
-    class == "Ascidiacea" ~ 13,
-    phylum == "Chordata" ~ 2,
-    kingdom == "Viridiplantae" ~ 1,
-    phylum == "Rhodophyta" ~ 1,
-    class == "Trematoda" ~ 21,
-    class == "Rhabditophora" ~ 14,
-    class == "Pterobranchia" ~ 24,
-    phylum %in% c("Echinodermata", "Platyhelminthes") ~ 9,
-    phylum %in% c("Basidiomycota", "Ascomycota") ~ 4,
-    phylum %in% c(
-      "Arthropoda", "Mollusca", "Annelida", "Nematoda", "Bryozoa", "Brachiopoda",
-      "Porifera", "Nemertea", "Chaetognatha", "Onychophora", "Tardigrada",
-      "Rotifera", "Gastrotricha", "Kinorhyncha"
-    ) ~ 5,
-    TRUE ~ 5   # Everything that is not listed receives CG 5
-  )
-}
+out <- left_join(taxids, nodes, by = "taxid")
+write_tsv(out, out_file, col_names = FALSE)
 
-mitocodes <- read_tsv(lineage_file, col_names = c("taxid", "lineage"),
-                      na = c("", "NA"), show_col_types = FALSE) |>
-  separate(lineage, into = c("kingdom", "phylum", "class"),
-           sep = ";", extra = "drop", fill = "right") |>
-  mutate(across(c(kingdom, phylum, class), ~ na_if(.x, "")),
-         mitocode = assign_mitocode(kingdom, phylum, class))
-write_csv(mitocodes, file.path(out_dir, "taxid_2_mitocode.csv"))
-
-db <- left_join(db, mitocodes, by = "taxid")
-message(sum(is.na(db$taxid)), " secuencias sin taxid (cabecera no reconocida)")
-message(sum(is.na(db$kingdom) & is.na(db$phylum)),
-        " secuencias sin kingdom/phylum: reciben el código por defecto")
+message(nrow(out), " taxids; ", sum(is.na(out$mitocode)),
+        " not found in nodes.dmp (they will use the fallback rule in 05)")
+message("Codes: ", paste(names(table(out$mitocode)), table(out$mitocode),
+                         sep = "=", collapse = "  "))
