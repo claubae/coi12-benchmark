@@ -3,7 +3,7 @@
 # =============================================================================
 #  Same logic as scripts/05_check_reading_frame.R:
 #   - internal stop codons in frames +1, +2, +3 with each taxon's mitochondrial
-#     genetic code (from 04_taxid2mitocode.R / 03_get_lineages.sh), or one code
+#     genetic code (from 04b_taxid2mitocode_ncbi.R / 03_get_lineages.sh), or one code
 #     for all sequences if no taxonomy file is given
 #   - one open frame -> that frame; several -> the dataset's majority frame;
 #     stops in all frames -> flagged

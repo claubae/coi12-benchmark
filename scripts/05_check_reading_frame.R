@@ -12,7 +12,7 @@
 #   input_fasta        clean headers ">accession_taxid" (02_clean_headers.sh)
 #   taxid_lineage.tsv  taxid <TAB> kingdom;phylum;class (03_get_lineages.sh)
 #   output_folder      created if needed
-#   taxid_mitocode.tsv OPTIONAL (04_taxid2mitocode.R): taxid <TAB> NCBI mito code.
+#   taxid_mitocode.tsv OPTIONAL (04b_taxid2mitocode_ncbi.R): taxid <TAB> NCBI mito code.
 #                      Recommended. If missing, or a taxid is not in it, the
 #                      lineage-based rule below is used, and code 5 as last resort.
 #

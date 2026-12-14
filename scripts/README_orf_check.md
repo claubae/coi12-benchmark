@@ -9,7 +9,7 @@ mitochondrial genetic code of its own taxon.
 
 ```
 03_get_lineages.sh          -> taxid_lineage.tsv        (taxid \t kingdom;phylum;class)
-04_taxid2mitocode.R         -> taxid_mitocode.tsv       (taxid \t NCBI mito code)
+04b_taxid2mitocode_ncbi.R         -> taxid_mitocode.tsv       (taxid \t NCBI mito code)
 05_check_reading_frame.R    -> orf_check/               (per-sequence frame + tables)
 06_orf_figures.R            -> orf_check/figures/       (figures + summary_statistics.csv)
 app/app_orf_check.R         -> Shiny app for checking single sequences / small FASTAs
@@ -20,7 +20,7 @@ app/app_orf_check.R         -> Shiny app for checking single sequences / small F
 wget https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump.tar.gz
 tar -xzf taxdump.tar.gz nodes.dmp
 
-Rscript scripts/04_taxid2mitocode.R data/taxid_lineage.tsv nodes.dmp data/taxid_mitocode.tsv
+Rscript scripts/04b_taxid2mitocode_ncbi.R data/taxid_lineage.tsv nodes.dmp data/taxid_mitocode.tsv
 Rscript scripts/05_check_reading_frame.R <fasta> data/taxid_lineage.tsv results/orf_check data/taxid_mitocode.tsv
 Rscript scripts/06_orf_figures.R results/orf_check
 Rscript -e 'shiny::runApp("app/app_orf_check.R")'
