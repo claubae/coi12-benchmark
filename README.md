@@ -27,22 +27,35 @@ Removing the 3rd codon position from both database and query sequences (i.e COI1
 species, genus, family, order or class (using `-negative_taxids` blastn subcommand), simulating taxons that are not yet in the database. In total: 2 databases × 6 conditions = 12 BLASTn runs per query.
 
 Calanoida (taxID 6833) is used as a proof of concept; the taxID can be changed in
-`config/config.yaml` to repeat the study on other orders.
+`config/configs.yaml` to repeat the study on other orders.
 
 ## Workflow
 
 | # | Step | Script |
 |---|---|---|
-| 1 | Download MIDORI2 GB274 | see *Downloading the data* |
+| 1 | Download MIDORI2 GB274 (or the current version) | see *Downloading the data* |
 | 2 | Extract the Leray region (cutadapt) | `scripts/01a_trim_forward.sh` and `scripts/01b_trim_reverse.sh`|
-| 3 | Reading-frame check | `scripts/…` |
-| 4 | Remove third codon position → COI12 | `scripts/…` |
-| 5 | Build BLAST databases (COI123, COI12) | `scripts/07_makelocaldb.sh` |
-| 6 | Extract Calanoida queries and their known lineage | `scripts/08_extract_query_sequences.sh` |
+| 3 | Looking for the mitochondrial genetic code of each sequence (needed for checking the open reading frame) | `scripts/04_taxid2mitocode_ncbi.R` |
+| 3 | Reading-frame check | `scripts/05_check_reading_frame.R` and `scripts/06_orf_figures.R` |
+| 4 | Remove third codon position → COI12 | `scripts/07_remove_third_base.sh` |
+| 5 | Build BLAST databases (COI123, COI12) | `scripts/08_makelocaldb.sh` and `scripts/08b_length_check.R` |
+| 6 | Extract Calanoida queries and their known lineage | `scripts/09_extract_query_sequences.sh` |
 | 7 | BLASTn: 2 databases × 6 conditions | `scripts/…` |
-| 8 | Filter hits (e-value, pident) and assign using the Lowest Common Ancestor approach | `scripts/…` |
+| 8 | Filter hits (*e-value*, *p-ident*) and assign using the Lowest Common Ancestor approach | `scripts/…` |
 | 9 | Ordered beta regression | `scripts/…` |
 
+The reading-frame scripts (`scripts/05_find_reading_frame.R` and
+`scripts/06_make_coi12.R`) have their own README, which explains how the reading frame
+of each sequence is selected.
+
+This workflow works with the Leray region (see `scripts/01a_trim_forward.sh`
+and `scripts/01b_trim_reverse.sh`), but the primer set can be changed in
+`config/config.yaml` to test other COI regions. 
+
+The workflow is designed for MIDORI2 and will probably not work as is with another
+database, because the scripts expect `>accession_taxid`, obtained with the `scripts/02_clean_headers.sh` script,
+that is adapted to MIDORI2 headers. To use another database, you will need to adapt `scripts/02_clean_headers.sh` 
+to produce that same format.
 
 ## Usage
 Each analysis step has its own conda environment, defined in `envs/`. You must have conda/[Miniconda](https://www.anaconda.com/docs/getting-started/installation)/[MiniForge](https://github.com/conda-forge/miniforge#install) already installed. Every
@@ -119,7 +132,7 @@ cd coi12-benchmark
 ```
 
 You don't have to change anything if you want to rerun the exact same experiment, but you can test it with another taxa, changing the query_taxa data (taxon_name, taxon_level and taxID) in the `config/configs.yaml` file. 
-If you have any suggestions feel free to fork this repository and open a pull request, or contact us to alba.pintado.rodrigo@gmail.com or claudia.baeglz@protonmail.com.
+If you have any suggestions feel free to fork this repository and open a pull request, or contact us to alba.pintado.rodrigo@gmail.com, ramongallego@gmail.com or claudia.baeglz@protonmail.com.
 
 ## Important references
 ### Conceptual
